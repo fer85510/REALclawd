@@ -1,0 +1,29 @@
+name: Build mod
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o clawd-pet-1.21.11.zip -d mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - run: gradle -p mod build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clawd-pet-jar
+          path: mod/build/libs/*.jar
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mod/build/libs/*.jar
